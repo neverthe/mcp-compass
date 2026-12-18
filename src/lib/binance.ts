@@ -12,12 +12,14 @@
 /**
  * MCP 版差异（相对 xcx 前端版本）：
  *   前端有页面 origin，可以直接写相对路径 /api/bn；stdio 进程没有 origin，
- *   所以这里用绝对地址走「线上反代 → 直连 Binance」双通道。
- *   反代（Vercel 函数）已验证可用且带 CDN 缓存，出口 IP 不会被 Binance 封；
- *   直连只作兜底，部分网络会返回 451/418。
+ *   所以这里必须用绝对地址。
+ *   默认直连官方 Binance；国内直连不通时，在本地 .env 里配置 COMPASS_FAPI_BASE
+ *   指向自建反代。反代地址不写进仓库——公开后容易被他人的脚本白嫖带宽。
+ *   一旦配置了反代，反代失败（网络异常 / 403 / 451 / 5xx）会自动切回直连兜底。
  */
-const PRIMARY_FAPI = (process.env.COMPASS_FAPI_BASE || 'https://app.neverthelessgroup.top/api/bn').replace(/\/+$/, '');
-const FALLBACK_FAPI = 'https://fapi.binance.com';
+const DIRECT_FAPI = 'https://fapi.binance.com';
+const PRIMARY_FAPI = (process.env.COMPASS_FAPI_BASE?.trim() || DIRECT_FAPI).replace(/\/+$/, '');
+const FALLBACK_FAPI = PRIMARY_FAPI === DIRECT_FAPI ? '' : DIRECT_FAPI;
 const FAPI = PRIMARY_FAPI;
 
 /** Binance 限流/封禁错误：上层可据此提示「稍后再试」而不是暴露状态码 */
@@ -28,9 +30,9 @@ async function readJson(res: Response): Promise<any> {
   return res.json();
 }
 
-/** 主通道失败时换直连地址（只在反代域下发生） */
+/** 配置了反代时，主通道失败就换直连（未配置反代则没有可换的地址） */
 function swapBase(url: string): string | null {
-  if (!url.startsWith(PRIMARY_FAPI)) return null;
+  if (!FALLBACK_FAPI || !url.startsWith(PRIMARY_FAPI)) return null;
   return FALLBACK_FAPI + url.slice(PRIMARY_FAPI.length);
 }
 

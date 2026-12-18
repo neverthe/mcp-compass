@@ -25,7 +25,9 @@ function check(name, cond, detail) {
 }
 
 const client = new Client({ name: 'compass-smoke', version: '1.0.0' });
-const transport = new StdioClientTransport({ command: process.execPath, args: [entry], stderr: 'inherit' });
+// SDK 默认只继承 PATH 等少量环境变量，这里显式透传，保证 .env 里的 COMPASS_FAPI_BASE 能到子进程
+const env = Object.fromEntries(Object.entries(process.env).filter(([, v]) => typeof v === 'string'));
+const transport = new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: 'inherit' });
 
 await client.connect(transport);
 console.log(`[smoke] connected · ${client.getServerVersion()?.name} ${client.getServerVersion()?.version}`);

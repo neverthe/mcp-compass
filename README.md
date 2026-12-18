@@ -27,13 +27,16 @@ Claude Desktop / Cursor ──stdio──> mcp-compass ──https──> Binanc
 
 ## 快速开始
 
-要求 Node.js ≥ 20.11。
+要求 Node.js ≥ 22.9（脚本用了 `--env-file-if-exists`）。
 
 ```bash
 npm install
-npm run build     # tsc → dist/，并复制 RAG 数据到 dist/data/
-npm run smoke     # 用官方 MCP client 真实拉起进程，跑 23 条断言
+cp .env.example .env   # 可选：填自建 Binance 反代地址，见下方「环境变量」
+npm run build          # tsc → dist/，并复制 RAG 数据到 dist/data/
+npm run smoke          # 用官方 MCP client 真实拉起进程，跑 23 条断言
 ```
+
+> 默认直连 `fapi.binance.com`。如果所在网络直连不通（国内常见），`smoke` 会报 `UPSTREAM_UNREACHABLE`，此时在 `.env` 里配置 `COMPASS_FAPI_BASE` 指向任意可达的 Binance 反代即可。`.env` 不进仓库。
 
 `npm run smoke` 覆盖：工具清单、三个工具的正常返回、小写交易对归一化、非法交易对、非法 interval、无关问题的空结果、不存在的交易对。正常输出结尾：
 
@@ -58,23 +61,26 @@ npm run inspector   # npx @modelcontextprotocol/inspector node dist/index.js
   "mcpServers": {
     "compass": {
       "command": "node",
-      "args": ["D:/decenter/mcp-compass/dist/index.js"]
+      "args": [
+        "--env-file-if-exists=D:/decenter/mcp-compass/.env",
+        "D:/decenter/mcp-compass/dist/index.js"
+      ]
     }
   }
 }
 ```
 
-macOS / Linux 把 `args` 换成绝对路径 `/path/to/mcp-compass/dist/index.js`。保存后完全退出并重启 Claude Desktop，输入框的锤子图标里应能看到 `compass` 与三个工具。
+macOS / Linux 把两个绝对路径换成 `/path/to/mcp-compass/...`；不需要反代就删掉第一个参数。保存后完全退出并重启 Claude Desktop，在输入框左侧「+」→ `Connectors` 里应能看到 `compass`（新版界面不显示锤子图标，工具在 Connectors 与 `Tool access` 里管理）。
 
 ### Cursor
 
 `~/.cursor/mcp.json`（或项目内 `.cursor/mcp.json`）写入同样的 `mcpServers` 配置，然后在 Cursor 设置的 MCP 面板里启用。
 
-### 可选环境变量
+### 环境变量
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `COMPASS_FAPI_BASE` | `https://app.neverthelessgroup.top/api/bn` | Binance USDT-M 反代地址。留空则用默认反代；反代不可用时自动尝试 `fapi.binance.com` 直连 |
+| `COMPASS_FAPI_BASE` | `https://fapi.binance.com`（直连） | 改为自建反代地址后，请求先走反代；反代失败（网络异常 / 403 / 451 / 5xx）自动回退直连。地址只放本地 `.env`，不要提交到仓库 |
 
 ## 调用示例
 
@@ -206,3 +212,10 @@ mcp-compass/
 更短的一行版：
 
 > 用 MCP 协议把自研行情分析能力开放给大模型：3 个只读工具 + 结构化错误契约 + 23 条 stdio 端到端断言。
+
+## License
+
+[MIT](LICENSE) © 2026 neverthere
+
+行情数据来自 Binance 与 alternative.me 的公开接口，本项目只做只读计算与整理，不构成投资建议。
+

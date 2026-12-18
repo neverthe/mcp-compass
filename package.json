@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "MCP server exposing crypto signal scoring, market snapshot and education search from 币市罗盘",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "mcp-compass": "dist/index.js"
@@ -11,13 +12,13 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.9"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-data.mjs",
-    "start": "node dist/index.js",
-    "smoke": "node scripts/smoke.mjs",
-    "inspector": "npx @modelcontextprotocol/inspector@latest node dist/index.js"
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.mjs",
+    "inspector": "npx @modelcontextprotocol/inspector@latest node --env-file-if-exists=.env dist/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",

@@ -199,19 +199,11 @@ mcp-compass/
 
 ## 设计取舍
 
-- **只做 stdio**：求职演示与本地使用足够，远程 Streamable HTTP 版会让鉴权、限流、部署复杂度翻倍，收益很低，主动砍掉。
-- **复制而非抽包**：`binance.ts` / `signals.ts` 从已有项目拷贝进本仓库，而不是发一个 npm 包被两边同时依赖。理由：线上产品不需要为一个演示项目改构建链，零回归风险。
-- **反代 + 直连兜底**：stdio 进程没有页面 origin，必须用绝对地址；Binance 在部分网络下不可直连，所以默认走已有反代，失败自动切直连。
+- **只做 stdio**：本地使用与客户端集成足够；远程 Streamable HTTP 要额外解决鉴权、限流、多租户隔离和部署，复杂度翻倍而收益很低，主动砍掉。
+- **复制而非抽包**：`binance.ts` / `signals.ts` 从已有项目拷贝进本仓库，而不是发一个 npm 包被两边同时依赖。理由：线上产品不该为这个工具改构建链，零回归优先。
+- **反代 + 直连兜底**：stdio 进程没有页面 origin，必须用绝对地址；Binance 在部分网络下不可直连，因此可用 `COMPASS_FAPI_BASE` 接自建反代，反代失败自动回退直连。反代地址只放本地 `.env`，不进仓库。
 - **stdout 只跑协议**：所有日志走 `stderr`，避免污染 JSON-RPC 流。
 - **不用 `outputSchema`**：返回结构由 TS 类型 + description 约束，避免客户端因 schema 校验差异把正常结果当失败。
-
-## 简历写法
-
-> 独立开发 MCP server「mcp-compass」：基于 MCP TypeScript SDK 将行情分析能力封装为 3 个可被大模型调用的工具（行情快照 / 13 指标加权信号 / BM25 知识库检索），采用结构化 JSON + `schemaVersion` 与 `error.code/hint` 契约让模型可自愈；编写 stdio 端到端冒烟脚本覆盖正常与错误路径共 23 条断言，可一行配置接入 Claude Desktop 与 Cursor。
-
-更短的一行版：
-
-> 用 MCP 协议把自研行情分析能力开放给大模型：3 个只读工具 + 结构化错误契约 + 23 条 stdio 端到端断言。
 
 ## License
 

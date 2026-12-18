@@ -1,0 +1,31 @@
+{
+  "name": "mcp-compass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server exposing crypto signal scoring, market snapshot and education search from 币市罗盘",
+  "type": "module",
+  "bin": {
+    "mcp-compass": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-data.mjs",
+    "start": "node dist/index.js",
+    "smoke": "node scripts/smoke.mjs",
+    "inspector": "npx @modelcontextprotocol/inspector@latest node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

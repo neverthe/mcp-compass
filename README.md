@@ -136,6 +136,14 @@ macOS / Linux 把 `args` 换成绝对路径 `/path/to/mcp-compass/dist/index.js`
 }
 ```
 
+## 实际调用效果（Claude Desktop）
+
+配好之后直接说人话即可，客户端会自动决定调哪个工具：
+
+![Claude Desktop 里调用 compass](docs/claude-desktop-demo.png)
+
+这一轮里模型自己决定调用了 `get_signal` 与 `get_market_snapshot`，拿到 JSON 后才写结论。要验证「数字不是模型编的」，把回复里的价格、涨跌幅、资金费率、持仓量与 `npm run smoke` 输出的真实返回值对一下——完全一致，模型只负责把结构化字段组织成中文。
+
 ## 错误契约
 
 所有错误都走同一形状，模型可据此自我修正：
